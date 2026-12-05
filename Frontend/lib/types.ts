@@ -20,7 +20,6 @@ export interface Note {
 
 export interface Post {
   _id: string;
-  // Author's user id (present on feed and author listings)
   user?: string;
   title: string;
   body: string;

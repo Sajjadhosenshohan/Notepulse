@@ -1,49 +1,51 @@
 "use client";
 
+import { Table, Text, Title } from "@mantine/core";
+import ListPagination from "@/components/common/ListPagination";
 import { usePagedList } from "@/lib/usePagedList";
 import { Group } from "@/lib/types";
-import Pager from "@/components/Pager";
 
+// Users grouped by interest (the backend aggregation), biggest groups first
 export default function GroupsSection() {
-  const { items, meta, loading, error, load } = usePagedList<Group>("/users/interests");
+  const { items, meta, page, setPage, loading, error } = usePagedList<Group>("/users/interests");
 
   return (
-    <section>
-      <div className="section-head">
-        <h2>Interest groups ({meta.total})</h2>
-      </div>
+    <div>
+      <Title order={4} mb="md">
+        Interest groups ({meta.total})
+      </Title>
 
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Interest</th>
-              <th>Users</th>
-              <th>Members</th>
-            </tr>
-          </thead>
-          <tbody>
+      <Table.ScrollContainer minWidth={480}>
+        <Table striped highlightOnHover verticalSpacing="sm">
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>Interest</Table.Th>
+              <Table.Th>Users</Table.Th>
+              <Table.Th>Members</Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
             {items.map((group) => (
-              <tr key={group.interest}>
-                <td>
-                  <strong>{group.interest}</strong>
-                </td>
-                <td>{group.count}</td>
-                <td>{group.users.map((u) => u.name).join(", ")}</td>
-              </tr>
+              <Table.Tr key={group.interest}>
+                <Table.Td fw={600}>{group.interest}</Table.Td>
+                <Table.Td>{group.count}</Table.Td>
+                <Table.Td>{group.users.map((u) => u.name).join(", ")}</Table.Td>
+              </Table.Tr>
             ))}
             {!loading && items.length === 0 && (
-              <tr>
-                <td colSpan={3} className="muted">
-                  No interests yet.
-                </td>
-              </tr>
+              <Table.Tr>
+                <Table.Td colSpan={3}>
+                  <Text c="dimmed" ta="center">
+                    {error || "No interests yet."}
+                  </Text>
+                </Table.Td>
+              </Table.Tr>
             )}
-          </tbody>
-        </table>
-      </div>
-      <Pager page={meta.page} total={meta.total} onChange={load} />
-      {error && <p className="error">{error}</p>}
-    </section>
+          </Table.Tbody>
+        </Table>
+      </Table.ScrollContainer>
+
+      <ListPagination meta={{ ...meta, page }} onChange={setPage} />
+    </div>
   );
 }

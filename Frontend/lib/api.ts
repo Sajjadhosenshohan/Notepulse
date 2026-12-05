@@ -1,8 +1,9 @@
 import axios from "axios";
 
 const TOKEN_KEY = "notepulse_token";
+export const PAGE_SIZE = 10;
 
-// The token is kept in this browser only. The server verifies it on every request.
+// The token stays in this browser only. The server verifies it on every request.
 export const tokenStore = {
   get(): string | null {
     try {
@@ -16,12 +17,13 @@ export const tokenStore = {
       if (token) localStorage.setItem(TOKEN_KEY, token);
       else localStorage.removeItem(TOKEN_KEY);
     } catch {
-      // storage blocked: the session lasts for this page only
+      // Storage is blocked: the session lasts for this page only
     }
   },
 };
 
-export const api = axios.create({ baseURL: "/api/v1" });
+// Same-origin base path. next.config.ts forwards it to the backend.
+export const api = axios.create({ baseURL: "/api/v1", timeout: 15000 });
 
 api.interceptors.request.use((config) => {
   const token = tokenStore.get();
@@ -41,4 +43,4 @@ export function errorMessage(err: unknown): string {
   return "Something went wrong";
 }
 
-export const PAGE_SIZE = 10;
+export const formatDate = (iso: string) => new Date(iso).toLocaleString();

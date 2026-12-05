@@ -4,38 +4,47 @@ import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage, PAGE_SIZE } from "@/lib/api";
 import { ApiEnvelope, Meta } from "@/lib/types";
 
-// Loads one page of a list endpoint and keeps the page state in one place
+// Loads one page of any list endpoint. Used by notes, posts and every admin table,
+// so pagination behaves the same everywhere.
 export function usePagedList<T>(url: string) {
   const [items, setItems] = useState<T[]>([]);
   const [meta, setMeta] = useState<Meta>({ page: 1, limit: PAGE_SIZE, total: 0 });
-  const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(1);
+  const [version, setVersion] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const load = useCallback(
-    async (page: number) => {
-      setLoading(true);
-      try {
-        const { data } = await api.get<ApiEnvelope<T[]>>(url, { params: { page, limit: PAGE_SIZE } });
-        // If the last item on a page was removed, step back to the previous page
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+
+    api
+      .get<ApiEnvelope<T[]>>(url, { params: { page, limit: PAGE_SIZE } })
+      .then(({ data }) => {
+        if (cancelled) return;
+        // The last item of the last page was removed: step back one page
         if (data.result.length === 0 && page > 1) {
-          setLoading(false);
-          return load(page - 1);
+          setPage(page - 1);
+          return;
         }
         setItems(data.result);
         if (data.meta) setMeta(data.meta);
         setError("");
-      } catch (err) {
-        setError(errorMessage(err));
-      } finally {
-        setLoading(false);
-      }
-    },
-    [url]
-  );
+      })
+      .catch((err) => {
+        if (!cancelled) setError(errorMessage(err));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
-  useEffect(() => {
-    load(1);
-  }, [load]);
+    return () => {
+      cancelled = true;
+    };
+  }, [url, page, version]);
 
-  return { items, meta, loading, error, load, reload: () => load(meta.page) };
+  // Refetch the current page (after a create, update or delete)
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
+
+  return { items, meta, page, setPage, loading, error, reload };
 }
