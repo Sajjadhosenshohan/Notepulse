@@ -23,6 +23,8 @@ Frontend details (screens, structure, configuration): [Frontend/README.md](Front
 
 ```
 NotePulse/
+  dev.sh       starts both apps
+  CLAUDE.md    project guide for Claude Code (one more in each app)
   Backend/     REST API: modules, middleware, models, aggregations
     .env.example
     postman.json
@@ -181,6 +183,8 @@ npm run dev                       # http://localhost:3000
 ```
 
 `BACKEND_URL` in `Frontend/.env` must point to the backend (default `http://localhost:5000`).
+
+After the first setup, `bash dev.sh` from the root starts both apps together with Node 22.
 
 ### 5. Try it
 

@@ -8,7 +8,7 @@ import { Notifications } from "@mantine/notifications";
 const theme = createTheme({
   primaryColor: "indigo",
   defaultRadius: "md",
-  fontFamily: "var(--mantine-font-family), system-ui, sans-serif",
+  fontFamily: "system-ui, sans-serif",
 });
 
 export function Providers({ children }: { children: ReactNode }) {
